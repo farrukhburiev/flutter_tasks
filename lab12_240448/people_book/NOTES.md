@@ -49,7 +49,16 @@
 
 **3. Why store the whole person.** The API cannot return one person by id and a seed/page combination is not a stable address for a favourite. The favourites screen must work offline, so the row must hold everything the screen draws. A uuid alone could not rebuild the person.
 
-**4. `SELECT nat, COUNT(*) FROM favourites GROUP BY nat`.** Run it in App Inspection on your device and paste your own output here. Its shape is one row per nationality, for example `GB | 2`, `FR | 1`, `US | 3`.
+**4. `SELECT nat, COUNT(*) FROM favourites GROUP BY nat`.** Run on the database from my phone (`people_book.db`, version 2):
+
+```
+nat | COUNT(*)
+----+---------
+ES  | 1
+IE  | 1
+```
+
+One row per nationality; two favourites in total.
 
 **T16 decision, birthday.** Stored as `INTEGER`: UTC milliseconds since epoch (`birthday.toUtc().millisecondsSinceEpoch`), read back with `DateTime.fromMillisecondsSinceEpoch(value, isUtc: true)`. Integers sort and compare correctly, take little space and avoid text-format parsing. Latitude and longitude are `REAL`; `id_value` is nullable `TEXT`.
 
