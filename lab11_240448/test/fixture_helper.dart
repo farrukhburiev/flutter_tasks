@@ -7,7 +7,7 @@ Map<String, dynamic> loadProductJson() =>
 Map<String, dynamic> productJson({int id = 1, String? title}) => {
       ...loadProductJson(),
       'id': id,
-      if (title != null) 'title': title,
+      'title': ?title,
     };
 
 String pageJson({

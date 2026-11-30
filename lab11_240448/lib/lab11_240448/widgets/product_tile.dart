@@ -17,7 +17,7 @@ class ProductTile extends StatelessWidget {
           child: Image.network(
             product.thumbnail,
             fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => const Icon(Icons.image_not_supported_outlined),
+            errorBuilder: (_, _, _) => const Icon(Icons.image_not_supported_outlined),
           ),
         ),
         title: Text(product.title, maxLines: 2, overflow: TextOverflow.ellipsis),

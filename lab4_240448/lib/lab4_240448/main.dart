@@ -57,7 +57,7 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(title: const Text('Lab 4: Flutter Mobile Widgets')),
       body: ListView.separated(
         itemCount: _entries.length,
-        separatorBuilder: (_, __) => const Divider(height: 1),
+        separatorBuilder: (_, _) => const Divider(height: 1),
         itemBuilder: (context, index) {
           final entry = _entries[index];
           return ListTile(

@@ -54,7 +54,7 @@ void processAnimal(Animal animal) {
   // Runtime type check using 'is'
   if (animal is Dog) {
     // Type casting using 'as' to access Dog-specific methods safely
-    (animal as Dog).fetch();
+    (animal).fetch();
   }
 }
 

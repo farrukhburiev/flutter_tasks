@@ -8,7 +8,7 @@ void main() {
       tickFeedProvider.overrideWith((ref) => TickFeed(symbols: const ['BTC'])),
     ]);
     addTearDown(container.dispose);
-    final sub = container.listen(tickerProvider, (_, __) {});
+    final sub = container.listen(tickerProvider, (_, _) {});
 
     expect(sub.read(), isA<AsyncLoading<Object?>>());
     expect(sub.read().hasValue, isFalse);
@@ -26,7 +26,7 @@ void main() {
       ),
     ]);
     addTearDown(container.dispose);
-    final sub = container.listen(tickerProvider, (_, __) {});
+    final sub = container.listen(tickerProvider, (_, _) {});
 
     await container.read(tickerProvider.future);
     await Future<void>.delayed(const Duration(milliseconds: 600));

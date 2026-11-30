@@ -70,7 +70,7 @@ class _DetailsBody extends StatelessWidget {
                   child: Image.network(
                     url,
                     height: 220,
-                    errorBuilder: (_, __, ___) => const SizedBox(
+                    errorBuilder: (_, _, _) => const SizedBox(
                       width: 220,
                       child: Icon(Icons.image_not_supported_outlined, size: 48),
                     ),
