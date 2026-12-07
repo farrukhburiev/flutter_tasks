@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "691250745589",
+    "project_id": "fir-check-240448",
+    "storage_bucket": "fir-check-240448.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:691250745589:android:f03df67085eca3f762b5bc",
+        "android_client_info": {
+          "package_name": "com.example.firebase_check"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBB9GqHjk0V_Fq1Uy9k5bhngMkimkcHtuE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
