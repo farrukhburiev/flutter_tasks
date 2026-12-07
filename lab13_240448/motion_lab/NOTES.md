@@ -120,3 +120,101 @@ the same tile, without its delete button, showing "removing…").
 the two screens are next to each other in space (step 1 → step 2 slides along the x axis). I use
 it for the onboarding steps; `FadeThroughTransition` is for screens with no spatial relation —
 the Inbox / Starred tabs of the bottom navigation bar.
+
+## Part 5 · Custom and designer-made animations
+
+What was built: `WavePainter` (sample), `RingPainter` in `lib/widgets/ring_painter.dart` animated
+to 0.75 with `TweenAnimationBuilder<double>` + `Curves.easeOutCubic` and the percentage in the
+middle (tap the ring to change target) (T16); `DotsPainter` — three dots, dot *i* radius from
+`sin((progress + i / 3) · 2π)`, driven by the **same** repeating controller as the wave (T17);
+a Lottie like button — tap plays forward, second tap plays it in reverse (T18); a Rive file with
+its state machine attached in `onInit` via `StateMachineController.fromArtboard`, and
+`findInput('Trigger 1')` fired from a Flutter button (T19). Tests: `RingPainter.shouldRepaint`
+unit test and `CustomDemo` widget test (T20), plus a Lottie parsing test in
+`test/designer_assets_test.dart`.
+
+### Asset sources and licences
+
+| File | What | Source | Licence |
+|---|---|---|---|
+| `assets/lottie/like.json` | "play and like it" heart animation (like button, T18) | LottieFiles community animation, taken from the official `lottie` Flutter package example: https://github.com/xvrh/lottie-flutter/blob/master/example/assets/lottiefiles/play_and_like_it.json | Lottie Simple License (free LottieFiles animation); redistributed in the MIT-licensed lottie-flutter repo |
+| `assets/lottie/success.json` | "check pop" success tick (sample 5.2) | LottieFiles community animation, same repo: https://github.com/xvrh/lottie-flutter/blob/master/example/assets/lottiefiles/check_pop.json | Lottie Simple License; MIT-licensed repo |
+| `assets/rive/little_machine.riv` | "little machine" with `State Machine 1` and trigger input `Trigger 1` (T19) | Rive community example shipped in the official Rive Flutter runtime: https://github.com/rive-app/rive-flutter/blob/master/example/assets/little_machine.riv | MIT (rive-flutter repository licence) |
+
+**Remove `super(repaint: progress)`.** The wave stops moving (and so do the dots if their
+painter loses it too): nothing tells the render object to repaint when the controller ticks, and
+no widget is rebuilt either, so `paint` is never called again. Making `shouldRepaint` return
+`true` does not help, because `shouldRepaint` is only asked when the widget is *rebuilt* with a
+new painter object — animation frames never rebuild `CustomPaint`, so it is never called.
+
+**`fr`, `ip`, `op` of my Lottie file.** `like.json`: `fr = 25`, `ip = 0`, `op = 77` →
+(77 − 0) / 25 = **3.08 s**, and `composition.duration` is exactly 3080 ms (checked in a test).
+`success.json`: `fr = 60`, `ip = 0`, `op = 43` → 43 / 60 ≈ 0.72 s.
+
+**One thing a Rive state machine can do that a Lottie file cannot.** It reacts to input at run
+time: inputs (bool / number / trigger) and pointer events move it between states with blended
+transitions, so the same file is an interactive widget (here: `Trigger 1` from a Flutter button).
+A Lottie file is a single fixed timeline that you can only play, reverse, seek or loop.
+
+**When is a `CustomPainter` better than a Lottie file?** When the drawing depends on data or the
+theme: a progress ring whose sweep comes from a value, a chart, a wave in the app's
+`colorScheme.primary` that switches with dark mode. It costs no asset bytes and no parsing,
+scales to any size, and is easy to change in code. Lottie is better for illustrative motion a
+designer drew (characters, complex easing) that would be tedious to code by hand.
+
+## Checkpoint questions
+
+**1. One frame of the explicit demo, from screen refresh to rotated logo.**
+1. The engine's vsync signal reaches `SchedulerBinding.handleBeginFrame`, which calls every
+   active **`Ticker`**. The ticker was created by `SingleTickerProviderStateMixin.createTicker`
+   when `AnimationController(vsync: this)` ran — in `lib/demos/explicit_demo.dart`
+   (`_ExplicitDemoState`).
+2. The ticker calls **`AnimationController._tick(elapsed)`**, which computes the new linear
+   `value` (elapsed / 2 s) and notifies its listeners — created in `explicit_demo.dart`.
+3. **`CurvedAnimation`** (`_turns`, also created in `explicit_demo.dart`) is a listener-proxy of
+   the controller: when read it returns `Curves.easeInOut.transform(controller.value)`.
+4. **`RotationTransition`** (built in `explicit_demo.dart`'s `build`; class from
+   `flutter/widgets/transitions.dart`) listens to `_turns`; on notification it rebuilds only
+   itself and sets the new rotation on its **`RenderTransform`** render object
+   (`flutter/rendering/proxy_box.dart`), which marks itself for paint.
+5. In the same frame's `drawFrame`, the pipeline owner paints `RenderTransform` with the new
+   matrix around the `FlutterLogo`'s render object, the layer tree goes to the engine and the
+   rotated logo appears.
+
+**2. Implicit or explicit.** *Implicit:* `ImplicitDemo` — the box only ever moves between two
+states (small / big) when a flag changes, so `AnimatedContainer` with a new end value is all that
+is needed and Flutter owns the controller. *Explicit:* `ExplicitDemo` (and the staggered demo) —
+I need to start, stop, reverse, repeat and scrub, and drive several properties from one timeline,
+so I need the `AnimationController`. Switch from implicit to explicit when you need control over
+time (repeat, pause, scrub, react to status) or to coordinate several animations; switch back
+when the animation is just "go to this new value".
+
+**3. Tween and Curve.** A `Tween` decides *which values* (maps t ∈ [0, 1] to begin…end); a `Curve`
+decides *how t progresses in time* (maps real time fraction to t). For
+`Tween<double>(begin: 100, end: 200)` at half the duration: with `Curves.linear` the value is
+**150**; with `Curves.easeIn` it is **smaller** (easeIn(0.5) ≈ 0.32 → ≈ 132), because easeIn
+starts slowly.
+
+**4. Hero partner / AnimatedList in step.** A `Hero` needs another `Hero` with the **same `tag`**
+on the destination route (and the tag must be unique within each route). Without a partner there
+is simply no flight — the widget just appears with the page; with duplicate tags on one route the
+"multiple heroes that share the same tag" assertion is thrown when navigation starts.
+`AnimatedList` needs every change to the data list to be mirrored by `insertItem` / `removeItem`
+with the **same index**, through its `GlobalKey`. If they disagree, the list shows the wrong item
+for an index, builds an item that no longer exists, or throws a `RangeError`.
+
+**5. Dispose and vsync.** Every `AnimationController` owns a `Ticker`; disposing stops and frees
+it. Without `dispose()` the ticker keeps calling a dead State — the "was disposed with an active
+Ticker" error in debug, a leak plus wasted CPU/battery (and possibly `setState() called after
+dispose()`) in release. `vsync` is required so the controller only ticks when the screen
+actually refreshes and **stops ticking while its route/widget is not visible** (`TickerMode`);
+without it, animations on hidden screens would keep running and drain the battery, and the
+frame timing would not be in sync with the display.
+
+## Not done by me
+
+- **Part 6 (Firebase, T21–T22)** is individual work with your own Google account: create the
+  Firebase project, run `flutterfire configure`, take the two screenshots and tag `p6-firebase`
+  yourself.
+- **Screen recording** (under 60 s) has to be recorded on a device.
+- Stretch goals were not attempted.
