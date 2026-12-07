@@ -51,3 +51,38 @@ animates from the current value. `begin` is used only once, on the first build (
 `bounceOut` bounces *under* the end value instead). It is still a tween between two values: the
 tween maps t to a value, the curve just returns t > 1 for a moment, so the value briefly goes
 beyond `end`.
+
+## Part 3 · Explicit, staggered and physics animations
+
+What was built: Slider scrubbing + Ping-pong (`repeat(reverse: true)`) + live `AnimationStatus`
+in the explicit demo (T8); a second staggered screen, opened from the list icon in the staggered
+demo's app bar, where five tiles slide in on one controller (T9); a **Drop** button in the physics
+demo that runs `GravitySimulation(2.0, 0, 1, 0)` on a second, bounded controller and, on
+`completed`, a short `SpringSimulation` so the ball bounces (T10, `TickerProviderStateMixin`).
+
+**Press Repeat, comment out `_controller.dispose()`, go back.** The console shows
+
+```
+_ExplicitDemoState#… (ticker active) was disposed with an active Ticker.
+_ExplicitDemoState created a Ticker via its SingleTickerProviderStateMixin, but at the time
+dispose() was called on the mixin, that Ticker was still active. All Tickers must be disposed
+before calling super.dispose().
+```
+
+It is thrown from my `super.dispose()` line in `_ExplicitDemoState.dispose` (the mixin's
+dispose checks the ticker); the ticker itself was created by `vsync: this` in the
+`late final _controller = AnimationController(...)` line.
+
+**`damping: 12` → `damping: 30`.** With 12 the card overshoots the centre and wobbles a few
+times; with 30 it glides back without any wobble, a bit more slowly. Critical damping is
+2 × √(180 × 1) ≈ **26.8**, so any damping ≥ 26.8 gives no overshoot at all (30 is overdamped).
+
+**Which parts of the staggered animation run at the same time?** Width (0.25–0.6) overlaps
+border radius (0.5–0.8) between 0.5 and 0.6, and radius overlaps colour (0.75–1.0) between 0.75
+and 0.8. Strictly one after another: opacity `Interval(0.0, 0.25)`, width `Interval(0.25, 0.5)`,
+radius `Interval(0.5, 0.75)`, colour `Interval(0.75, 1.0)`.
+
+**Why `AnimatedBuilder` and not `setState` in `addListener`?** `AnimatedBuilder` listens to the
+animation itself and rebuilds only its `builder` subtree (the `Opacity` + `Container`) each frame.
+`setState` in a listener marks the whole State dirty, so the entire `build` — `Scaffold`,
+`AppBar`, FAB, everything — is rebuilt 60 times a second for one moving box.
