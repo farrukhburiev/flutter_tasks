@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:motion_lab/demos/animated_list_demo.dart';
 import 'package:motion_lab/demos/explicit_demo.dart';
+import 'package:motion_lab/demos/hero_demo.dart';
 import 'package:motion_lab/demos/implicit_demo.dart';
 import 'package:motion_lab/demos/physics_demo.dart';
+import 'package:motion_lab/demos/shopping_list_demo.dart';
 import 'package:motion_lab/demos/staggered_demo.dart';
 import 'package:motion_lab/main.dart';
 
@@ -78,6 +81,57 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pumpAndSettle(); // gravity, then the spring, then rest
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('Part 4 · Hero and lists', () {
+    testWidgets('AnimatedList adds Item 4, then removes it', (tester) async {
+      await tester.pumpWidget(app(const AnimatedListDemo()));
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pump(); // first frame: the insert animation starts at 0
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(find.text('Item 4'), findsOneWidget);
+
+      await tester.pumpAndSettle();
+      await tester.tap(find.descendant(
+        of: find.widgetWithText(ListTile, 'Item 4'),
+        matching: find.byIcon(Icons.delete),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.text('Item 4'), findsNothing);
+    });
+
+    testWidgets('tapping a Hero box opens its detail page', (tester) async {
+      await tester.pumpWidget(app(const HeroDemo()));
+      await tester.tap(find.byKey(const ValueKey('hero-tile-0')));
+      await tester.pumpAndSettle();
+      expect(find.text('box-0'), findsOneWidget);
+      expect(
+        find.descendant(of: find.byType(AppBar), matching: find.text('box-0')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('shopping list: add slides in, clear all empties it',
+        (tester) async {
+      await tester.pumpWidget(app(const ShoppingListDemo()));
+      expect(find.text('4 items'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), 'Coffee');
+      await tester.tap(find.text('Add'));
+      await tester.pumpAndSettle();
+      expect(find.text('Coffee'), findsOneWidget);
+      expect(find.text('just added'), findsOneWidget);
+      expect(find.text('5 items'), findsOneWidget);
+
+      await tester.tap(find.text('Clear all'));
+      await tester.pump(const Duration(milliseconds: 100));
+      // one by one: after ~100 ms only the first rows are gone
+      expect(find.text('No items'), findsNothing);
+      await tester.pumpAndSettle();
+      expect(find.text('No items'), findsOneWidget);
+      expect(find.text('Your list is empty. Add something above.'),
+          findsOneWidget);
     });
   });
 }
