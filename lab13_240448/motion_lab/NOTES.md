@@ -213,8 +213,10 @@ frame timing would not be in sync with the display.
 
 ## Not done by me
 
-- **Part 6 (Firebase, T21–T22)** is individual work with your own Google account: create the
-  Firebase project, run `flutterfire configure`, take the two screenshots and tag `p6-firebase`
-  yourself.
+- **Part 6 (Firebase, T21–T22)** is in `../firebase_check`: own Firebase project
+  `firebase-check-240448` (ID `fir-check-240448`), Android + Web apps registered with
+  `flutterfire configure`, `Firebase.initializeApp` before `runApp`. The two screenshots
+  (console → Project settings → Your apps, and the running app) still have to be taken by the
+  student and committed in `firebase_check/screenshots/`.
 - **Screen recording** (under 60 s) has to be recorded on a device.
 - Stretch goals were not attempted.
