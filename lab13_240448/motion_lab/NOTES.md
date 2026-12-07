@@ -26,3 +26,28 @@ never see it.)
 **With `timeDilation = 5.0`, which built-in animation that I did not write became slow?**
 The page transition of `MaterialPageRoute` when a demo is pushed and popped (the
 slide/zoom between home list and demo), plus the ink ripple on the `ListTile`.
+
+## Part 2 · Implicit and tween animations
+
+**T4 — what `Curves.easeOutBack` adds.** On the `AnimatedAlign` star it runs slightly *past*
+the right edge and then settles back, a small overshoot that makes the move feel springy and
+"physical" instead of mechanical.
+
+**T5 — removing the `ValueKey(count)`.** Without the key, `Text('1')` and `Text('2')` have the
+same type and no key, so `AnimatedSwitcher` thinks it is the *same* child: it just updates the
+text in place and the fade/scale never runs. The key makes each number a new child, so the old
+one animates out while the new one animates in.
+
+**Tap the FAB twice quickly while the box is growing.** It does not jump and does not restart
+from 100: it turns around smoothly from the size it has right now. An implicit animation always
+starts from the *current* animated value, not from the old target.
+
+**`begin: 0` → `begin: 0.5` in the tween demo.** When the screen is opened the logo is drawn at
+0.5 and animates to the end (0) on the first build. After that `begin` is ignored: each new end
+animates from the current value. `begin` is used only once, on the first build (or when the
+`TweenAnimationBuilder` is recreated).
+
+**Which curve goes past its end and comes back?** `elasticOut` (it overshoots and wobbles;
+`bounceOut` bounces *under* the end value instead). It is still a tween between two values: the
+tween maps t to a value, the curve just returns t > 1 for a moment, so the value briefly goes
+beyond `end`.
