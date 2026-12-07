@@ -1,5 +1,7 @@
-Put the two Part 6 screenshots here (taken with your own account visible):
+Part 6 screenshots:
 
-1. `console_your_apps.png` — Firebase console → Project settings → Your apps, showing the
-   Android and Web apps of `firebase-check-240448`.
-2. `app_running.png` — the app showing "Firebase connected" with no Firebase errors.
+1. `console_your_apps.jpg` — Firebase console → Project settings → Your apps for
+   `firebase-check-240448` (ID `fir-check-240448`): Android app `com.example.firebase_check`
+   and the Web app are registered.
+2. `app_running.jpg` — the app (web build) after `Firebase.initializeApp`, showing
+   "Firebase connected"; the browser console showed no Firebase errors.
