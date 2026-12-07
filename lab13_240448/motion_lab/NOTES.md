@@ -86,3 +86,37 @@ radius `Interval(0.5, 0.75)`, colour `Interval(0.75, 1.0)`.
 animation itself and rebuilds only its `builder` subtree (the `Opacity` + `Container`) each frame.
 `setState` in a listener marks the whole State dirty, so the entire `build` — `Scaffold`,
 `AppBar`, FAB, everything — is rebuilt 60 times a second for one moving box.
+
+## Part 4 · Hero, Material motion and animated lists
+
+What was built: Hero grid with labels, rounded corners kept in flight (same `ClipRRect` +
+`borderRadius` on both routes) and a second `title-$i` Hero wrapped in a transparent `Material`
+(T12). In the pre-canned demo, the app bar opens a three-step onboarding with
+`SharedAxisTransition` (horizontal, Back slides the other way) and a dialog via `showModal` +
+`FadeScaleTransitionConfiguration` (T13) — together with `FadeThroughTransition` and
+`OpenContainer` that is all the Material motion patterns. The cart icon in the Animated list demo
+opens the shopping list (T14).
+
+**T14 — the same screen with `AnimatedGrid` (grid icon in the app bar).** What changed in the
+code: a second key, `GlobalKey<AnimatedGridState>`, because `AnimatedListState` and
+`AnimatedGridState` only share a private base class, so every `insertItem` / `removeItem` call
+goes to whichever one is on screen; `AnimatedGrid` needs a `gridDelegate`
+(`SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, childAspectRatio: 2.4)`);
+`itemBuilder`, `initialItemCount` and the insert/remove API are otherwise identical. Visible
+difference: in a grid the `SizeTransition` only shrinks inside its cell, the remaining cells do
+not slide smoothly into the gap — they jump to their new cell when the removal ends.
+
+**Two Heroes on the same screen with the same tag.** Nothing happens while the screen is shown;
+the error appears the moment a navigation starts (push or pop), when the `HeroController`
+collects the heroes for the flight:
+`There are multiple heroes that share the same tag within a subtree.`
+
+**Why does `removeItem` need a builder?** The item is already gone from `_items`, so the
+`itemBuilder` can no longer build it, but `AnimatedList` must keep *something* on screen for the
+300 ms while it animates out. The builder gives it a widget built from the removed value (here:
+the same tile, without its delete button, showing "removing…").
+
+**`FadeThroughTransition` or `SharedAxisTransition`?** `SharedAxisTransition` tells the user that
+the two screens are next to each other in space (step 1 → step 2 slides along the x axis). I use
+it for the onboarding steps; `FadeThroughTransition` is for screens with no spatial relation —
+the Inbox / Starred tabs of the bottom navigation bar.
