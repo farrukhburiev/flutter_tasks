@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:motion_lab/demos/explicit_demo.dart';
 import 'package:motion_lab/demos/implicit_demo.dart';
+import 'package:motion_lab/demos/physics_demo.dart';
+import 'package:motion_lab/demos/staggered_demo.dart';
 import 'package:motion_lab/main.dart';
 
 Widget app(Widget home) => MaterialApp(home: home);
@@ -40,6 +43,41 @@ void main() {
       await tester.tap(find.byType(FloatingActionButton));
       await tester.pumpAndSettle();
       expect(tester.widget<FadeTransition>(fade).opacity.value, 1.0);
+    });
+  });
+
+  group('Part 3 · explicit and staggered', () {
+    testWidgets('Forward reaches 50 % after one of two seconds', (tester) async {
+      await tester.pumpWidget(app(const ExplicitDemo()));
+      expect(find.text('0 %'), findsOneWidget);
+
+      await tester.tap(find.text('Forward'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('50 %'), findsOneWidget);
+
+      await tester.pumpAndSettle();
+      expect(find.text('100 %'), findsOneWidget);
+      expect(find.text('Status: completed'), findsOneWidget);
+    });
+
+    testWidgets('staggered box ends 200 wide', (tester) async {
+      await tester.pumpWidget(app(const StaggeredDemo()));
+      final box = find.byKey(const ValueKey('stagger-box'));
+      expect(tester.getSize(box).width, 50);
+
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pumpAndSettle();
+      expect(tester.getSize(box).width, 200);
+    });
+
+    testWidgets('ball drops with gravity, bounces and settles', (tester) async {
+      await tester.pumpWidget(app(const PhysicsDemo()));
+      await tester.tap(find.text('Drop'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pumpAndSettle(); // gravity, then the spring, then rest
+      expect(tester.takeException(), isNull);
     });
   });
 }

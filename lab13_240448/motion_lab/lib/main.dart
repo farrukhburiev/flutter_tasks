@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart' show timeDilation;
 
+import 'demos/explicit_demo.dart';
 import 'demos/implicit_demo.dart';
+import 'demos/physics_demo.dart';
+import 'demos/staggered_demo.dart';
 import 'demos/tween_demo.dart';
 
 void main() {
@@ -31,14 +34,14 @@ class HomeScreen extends StatelessWidget {
 
   static final demos = <Demo>[
     Demo('1 · Tween', (_) => const TweenDemo()),
-    Demo('2 · Physics', (_) => const Placeholder()),
+    Demo('2 · Physics', (_) => const PhysicsDemo()),
     Demo('3 · Pre-canned', (_) => const Placeholder()),
     Demo('4 · Implicit', (_) => const ImplicitDemo()),
-    Demo('5 · Explicit', (_) => const Placeholder()),
+    Demo('5 · Explicit', (_) => const ExplicitDemo()),
     Demo('6 · Custom', (_) => const Placeholder()),
     Demo('7 · Lottie / Rive', (_) => const Placeholder()),
     Demo('8 · Shared element', (_) => const Placeholder()),
-    Demo('9 · Staggered', (_) => const Placeholder()),
+    Demo('9 · Staggered', (_) => const StaggeredDemo()),
     Demo('10 · Animated list', (_) => const Placeholder()),
   ];
 
